@@ -41,8 +41,6 @@ Sondeo:
     je Buscar
 ```
 Lectura de perfiles mediante API de Windows (monitoreo.c): Abre y procesa el archivo de configuración sensor.ini utilizando llamadas directas a las funciones de Win32 sin requerir la librería estándar de C.
-
----
 **C**
 ```
 int Est_CargarPerfil(const char* unidad)
