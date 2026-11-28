@@ -1,16 +1,3 @@
-/*
- * monitoreo.c - Parte en C del programa hibrido (MASM + C)
- *
- * Agregar al MISMO proyecto de Visual Studio que estacion.asm.
- * (No lo llames estacion.c: estacion.asm tambien genera estacion.obj.)
- *
- * La estructura Estacion guarda los valores (sitio, intervalo, temperaturas)
- * y las funciones Est_* trabajan sobre ella. MASM las llama con INVOKE.
- *
- * Solo usa funciones de Windows (CreateFile, ReadFile, WriteFile...), sin
- * depender de la libreria estandar de C, porque el programa arranca en el
- * "main" de MASM y no en el inicio de C.
- */
 #include <windows.h>
 
 #ifndef SEP
@@ -24,20 +11,18 @@
 #define BUF_SALIDA   32768
 
 typedef struct {
-    char  unidad[260];                        /* "E:" */
+    char  unidad[260];
     char  sitio[LONG_SITIO];
     DWORD intervaloMs;
     int   total;
     char  temperaturas[MAX_LECTURAS][LONG_TEMP];
-    char  mensaje[128];                       /* texto listo para la consola */
+    char  mensaje[128];
 } Estacion;
 
 static Estacion est;
 static char bufEntrada[BUF_ENTRADA + 1];
 static char bufSalida[BUF_SALIDA];
 static char rutaArchivo[300];
-
-/* ---------- utilidades de texto (sin libreria estandar) ---------- */
 
 static int Largo(const char* s)
 {
@@ -46,7 +31,6 @@ static int Largo(const char* s)
     return n;
 }
 
-/* Copia s al final de destino sin pasar de 'capacidad' bytes. 1 = cupo */
 static int Agregar(char* destino, int capacidad, const char* s)
 {
     int n = Largo(destino);
@@ -84,7 +68,6 @@ static int IgualSinMayus(const char* a, const char* b)
     return *a == *b;
 }
 
-/* Quita espacios, tabuladores y CR de ambos extremos (modifica la cadena) */
 static char* Recortar(char* s)
 {
     char* fin;
@@ -95,7 +78,6 @@ static char* Recortar(char* s)
     return s;
 }
 
-/* Devuelve la siguiente linea ya recortada, o NULL al terminar el texto */
 static char* SiguienteLinea(char** cursor)
 {
     char* ini = *cursor, * fin;
@@ -107,7 +89,6 @@ static char* SiguienteLinea(char** cursor)
     return Recortar(ini);
 }
 
-/* Entero decimal positivo; -1 si no es valido */
 static long Entero(const char* s)
 {
     long v = 0;
@@ -121,7 +102,6 @@ static long Entero(const char* s)
     return v;
 }
 
-/* Valida  -?digitos(.digitos)?  */
 static int EsTemperatura(const char* s)
 {
     int digitos = 0;
@@ -137,8 +117,6 @@ static int EsTemperatura(const char* s)
     return *s == '\0';
 }
 
-/* ---------- archivos (funciones de Windows) ---------- */
-
 static void ArmarRuta(const char* nombre)
 {
     int n;
@@ -152,7 +130,6 @@ static void ArmarRuta(const char* nombre)
     Agregar(rutaArchivo, sizeof rutaArchivo, nombre);
 }
 
-/* Lee todo el archivo en bufEntrada. Devuelve los bytes leidos o -1 */
 static int LeerArchivo(const char* nombre)
 {
     HANDLE h;
@@ -166,20 +143,17 @@ static int LeerArchivo(const char* nombre)
     ok = ReadFile(h, bufEntrada, BUF_ENTRADA, &leidos, NULL);
     CloseHandle(h);
     if (!ok || leidos >= BUF_ENTRADA) return -1;
-    bufEntrada[leidos] = '\0';            /* solo se procesan los bytes leidos */
+    bufEntrada[leidos] = '\0';
     return (int)leidos;
 }
 
 static char* InicioTexto(void)
 {
     unsigned char* p = (unsigned char*)bufEntrada;
-    if (p[0] == 0xEF && p[1] == 0xBB && p[2] == 0xBF) return bufEntrada + 3;  /* BOM */
+    if (p[0] == 0xEF && p[1] == 0xBB && p[2] == 0xBF) return bufEntrada + 3;
     return bufEntrada;
 }
 
-/* ---------- funciones que llama MASM ---------- */
-
-/* Lee sensor.ini de la unidad ("E:"). 1 = perfil valido, 0 = no */
 int Est_CargarPerfil(const char* unidad)
 {
     char* cursor, * lin, * igual, * clave, * valor;
@@ -218,7 +192,6 @@ int Est_CargarPerfil(const char* unidad)
     return 1;
 }
 
-/* Lee lecturas.csv en orden. Devuelve cuantas lecturas hay, o -1 si falla */
 int Est_CargarLecturas(void)
 {
     char* cursor, * lin;
@@ -251,7 +224,6 @@ DWORD Est_Intervalo(void)
     return est.intervaloMs;
 }
 
-/* "USB detectada: Tanque_A" */
 const char* Est_MsgDetectada(void)
 {
     est.mensaje[0] = '\0';
@@ -260,7 +232,6 @@ const char* Est_MsgDetectada(void)
     return est.mensaje;
 }
 
-/* "Lectura 3: 25.1 C"  (indice desde 0) */
 const char* Est_MsgLectura(int indice)
 {
     est.mensaje[0] = '\0';
@@ -273,7 +244,6 @@ const char* Est_MsgLectura(int indice)
     return est.mensaje;
 }
 
-/* Genera resultados.csv (reemplaza el anterior). 1 = guardado, 0 = error */
 int Est_GuardarResultados(void)
 {
     HANDLE h;
@@ -302,5 +272,5 @@ int Est_GuardarResultados(void)
     ok = WriteFile(h, bufSalida, previstos, &escritos, NULL);
     if (ok) ok = FlushFileBuffers(h);
     CloseHandle(h);
-    return (ok && escritos == previstos) ? 1 : 0;   /* comprueba los bytes guardados */
+    return (ok && escritos == previstos) ? 1 : 0;
 }
