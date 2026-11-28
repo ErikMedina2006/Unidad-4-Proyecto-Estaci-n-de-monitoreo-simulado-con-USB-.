@@ -51,13 +51,34 @@ int Est_CargarPerfil(const char* unidad)
 
     est.unidad[0] = '\0';
     Agregar(est.unidad, sizeof est.unidad, unidad);
+    est.sitio[0] = '\0';
+    est.intervaloMs = 0;
+    est.total = 0;
+
     if (LeerArchivo("sensor.ini") < 0) return 0;
     cursor = InicioTexto();
     while ((lin = SiguienteLinea(&cursor)) != NULL) {
         if (*lin == '\0' || *lin == ';') continue;
         if (*lin == '[') { enSensor = IgualSinMayus(lin, "[sensor]"); continue; }
+        if (!enSensor) continue;
+        igual = lin;
+        while (*igual != '\0' && *igual != '=') igual++;
+        if (*igual == '\0') continue;
+        *igual = '\0';
+        clave = Recortar(lin);
+        valor = Recortar(igual + 1);
+        if (IgualSinMayus(clave, "SITIO") && *valor != '\0') {
+            est.sitio[0] = '\0';
+            Agregar(est.sitio, sizeof est.sitio, valor);
+            tieneSitio = 1;
+        }
+        else if (IgualSinMayus(clave, "INTERVALO_MS")) {
+            iv = Entero(valor);
+        }
     }
-    return tieneSitio && (iv > 0);
+    if (!tieneSitio || iv <= 0) return 0;
+    est.intervaloMs = (DWORD)iv;
+    return 1;
 }
 ```
 
