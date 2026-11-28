@@ -36,29 +36,8 @@ Sondeo:
 
     cmp unidadActiva, SIN_UNIDAD
     je Buscar
-Lectura de perfiles de configuración mediante Win32 API en C (monitoreo.c):
+```
 
-C
-int Est_CargarPerfil(const char* unidad)
-{
-    char* cursor, * lin, * igual, * clave, * valor;
-    int enSensor = 0, tieneSitio = 0;
-    long iv = -1;
-
-    est.unidad[0] = '\0';
-    Agregar(est.unidad, sizeof est.unidad, unidad);
-    
-    if (LeerArchivo("sensor.ini") < 0) return 0;
-    cursor = InicioTexto();
-    while ((lin = SiguienteLinea(&cursor)) != NULL) {
-        if (*lin == '\0' || *lin == ';') continue;
-        if (*lin == '[') { enSensor = IgualSinMayus(lin, "[sensor]"); continue; }
-        // Validación de claves y parámetros...
-    }
-    return tieneSitio && (iv > 0);
-}
 🛠️ Tecnologías y Entorno
-
 Lenguaje: Ensamblador (x86 - 32 bits) + C
-
-Librería / Herramientas: Irvine32 / MASM / Visual Studio / Win32 API (CreateFile, ReadFile, WriteFile)
+Librería / Herramientas: Irvine32 / MASM / Visual Studio / Win32 API
